@@ -1,0 +1,8 @@
+/vendor/
+node_modules/
+storage/logs/
+assets/uploads/
+.env
+.idea/
+.vscode/
+.DS_Store
