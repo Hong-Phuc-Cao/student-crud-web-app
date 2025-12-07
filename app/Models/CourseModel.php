@@ -1,0 +1,86 @@
+<?php
+declare(strict_types=1);
+
+namespace StudentCRUDApp\Src\Models;
+
+use PDO;
+use PDOException;
+
+class Course
+{
+    private PDO $db;
+
+    public function __construct(PDO $db)
+    {
+        $this->db = $db;
+    }
+
+    public function getAllCourses(): array
+    {
+        $sql = 'SELECT course_id, course_name
+                FROM courses
+                ORDER BY course_id DESC';
+
+        $stmt = $this->db->query($sql);
+
+        return $stmt->fetchAll();
+    }
+
+    public function getCourseById(int $course_id): ?array
+    {
+        $sql = 'SELECT course_id, course_name
+                FROM courses
+                WHERE course_id = :course_id';
+
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute(['course_id' => $course_id]);
+
+        $course = $stmt->fetch();
+
+        return $course ?: null;
+    }
+
+    public function createCourse(array $data): int
+    {
+        $sql = 'INSERT INTO courses (course_id, course_name)
+                VALUES (:course_id, :course_name)
+                RETURNING course_id';
+
+        $stmt = $this->db->prepare($sql);
+
+        $stmt->execute([
+            'course_id' => $data['course_id'],
+            'course_name' => $data['course_name']
+        ]);
+
+        // PostgreSQL: dùng RETURNING course_id
+        $newId = $stmt->fetchColumn();
+
+        return (int) $newId;
+    }
+
+    public function updateCourse(int $course_id, array $data): bool
+    {
+        $sql = 'UPDATE courses
+                SET course_code = :course_code,
+                    course_name = :course_name,
+                WHERE course_id = :course_id';
+
+        $stmt = $this->db->prepare($sql);
+
+        return $stmt->execute([
+            'course_code' => $data['course_code'],
+            'course_name' => $data['course_name'],
+            'course_id'   => $course_id
+        ]);
+    }
+
+    public function deleteCourse(int $course_id): bool
+    {
+        $sql = 'DELETE FROM courses WHERE course_id = :course_id';
+
+        $stmt = $this->db->prepare($sql);
+
+        return $stmt->execute(['course_id' => $course_id]);
+    }
+}

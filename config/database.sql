@@ -11,7 +11,8 @@ DROP TABLE IF EXISTS courses CASCADE;
 --  A course can have many classes (1:N)
 -- ==========================================
 CREATE TABLE courses (
-    course_id      VARCHAR(20) PRIMARY KEY,
+    course_id      SERIAL PRIMARY KEY,
+    course_code    VARCHAR(20) NOT NULL,
     course_name    VARCHAR(100) NOT NULL
 );
 
@@ -21,6 +22,7 @@ CREATE TABLE courses (
 -- ==========================================
 CREATE TABLE majors (
     major_id       SERIAL PRIMARY KEY,
+    major_code    VARCHAR(20) NOT NULL,
     major_name     VARCHAR(100) NOT NULL
 );
 
@@ -35,7 +37,7 @@ CREATE TABLE classes (
     class_id       SERIAL PRIMARY KEY,
     class_code     VARCHAR(20) UNIQUE NOT NULL,
 
-    course_id      VARCHAR(20) NOT NULL,
+    course_id      INT,
     major_id       INT NOT NULL,
 
     CONSTRAINT fk_class_course
@@ -57,8 +59,8 @@ CREATE TABLE students (
     student_id     SERIAL PRIMARY KEY,
     student_code   VARCHAR(20) UNIQUE NOT NULL,
     student_name   VARCHAR(100) NOT NULL,
-    email          VARCHAR(120) UNIQUE NOT NULL,
-    phone          VARCHAR(20) UNIQUE NOT NULL,
+    student_email          VARCHAR(120) UNIQUE NOT NULL,
+    student_phone          VARCHAR(20) UNIQUE NOT NULL,
 
     class_id       INT NOT NULL,
 
@@ -72,13 +74,13 @@ CREATE TABLE students (
 -- SAMPLE DATA
 -- ==========================================
 
-INSERT INTO majors (major_name)
+INSERT INTO majors (major_code, major_name)
 VALUES
-('Khoa học máy tính'),
-('Hệ thống thông tin'),
-('Công nghệ thông tin');
+('KHMT','Khoa học máy tính'),
+('HTTT','Hệ thống thông tin'),
+('CNTT','Công nghệ thông tin');
 
-INSERT INTO courses (course_id, course_name)
+INSERT INTO courses (course_code, course_name)
 VALUES
 ('K49', 'Khóa 49'),
 ('K50', 'Khóa 50'),
@@ -86,13 +88,20 @@ VALUES
 
 INSERT INTO classes (class_code, course_id, major_id)
 VALUES
-('KHMT01', 'K49', 1),
-('HTTT01', 'K50', 1),
-('CNTT01', 'K51', 2);
+('KHMT01', 1, 1),
+('HTTT01', 2, 2),
+('CNTT01', 3, 3);
 
-INSERT INTO students (student_code, student_name, email, phone, class_id)
+INSERT INTO students (student_code, student_name, student_email, student_phone, class_id)
 VALUES
 ('B2301111', 'Nguyen Van A', 'a@gmail.com', '0901xxxxxx', 1),
 ('B2401111', 'Tran Thi B', 'b@gmail.com', '0902xxxxxx', 2),
 ('B2501111', 'Le Van C', 'c@gmail.com', '0903xxxxxx', 3);
 
+-- Test info:
+
+-- select s.*, c.class_code, cr.course_name, m.major_name
+-- from students s
+-- join classes c on s.class_id = c.class_id
+-- left join courses cr on c.course_id = cr.course_id
+-- left join majors m on c.major_id = m.major_id

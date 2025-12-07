@@ -15,7 +15,7 @@ class Student
         $this->db = $db;
     }
 
-    public function getAllStudent(): array
+    public function getAllStudents(): array
     {
         $sql = 'SELECT student_id, student_code, student_name, email, phone, class_id
                 FROM students
@@ -53,7 +53,7 @@ class Student
             'student_name' => $data['student_name'],
             'email'        => $data['email'],
             'phone'        => $data['phone'],
-            'class_id'     => $data['class_id'],
+            'class_id'     => $data['class_id']
         ]);
 
         // PostgreSQL: dùng RETURNING student_id
