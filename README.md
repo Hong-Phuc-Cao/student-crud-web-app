@@ -12,7 +12,6 @@
 3. config DB in `config/database.php`
 4. php -S localhost:8000 -t public
 
-## Branch
+## Branch(es)
 - main
-- feature/student-crud (PPhuc)
-- feature/auth-security (Thuan)
+

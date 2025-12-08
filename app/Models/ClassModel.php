@@ -1,0 +1,87 @@
+<?php
+declare(strict_types=1);
+
+namespace StudentCRUDApp\Src\Models;
+
+use PDO;
+
+class ClassModel
+{
+    private PDO $db;
+
+    public function __construct(PDO $db)
+    {
+        $this->db = $db;
+    }
+
+    public function getAllClasses(): array
+    {
+        $sql = 'SELECT class_id, class_code, course_id, major_id
+                FROM classes
+                ORDER BY class_id DESC';
+
+        $stmt = $this->db->query($sql);
+
+        return $stmt->fetchAll();
+    }
+
+    public function getClassByCode(string $code): ?array
+    {
+        $sql = 'SELECT class_id, class_code, course_id, major_id
+                FROM classes
+                WHERE class_code = :code';
+
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute(['code' => $code]);
+
+        $class = $stmt->fetch();
+
+        return $class ?: null;
+    }
+
+    public function createClass(array $data): int
+    {
+        $sql = 'INSERT INTO classes (class_code, course_id, major_id)
+                VALUES (:class_code, :course_id, :major_id)
+                RETURNING class_id';
+
+        $stmt = $this->db->prepare($sql);
+
+        $stmt->execute([
+            'class_code' => $data['class_code'],
+            'course_id'  => $data['course_id'],
+            'major_id'   => $data['major_id'],
+        ]);
+
+        $newId = $stmt->fetchColumn();
+
+        return (int) $newId;
+    }
+
+    public function updateClass(int $id, array $data): bool
+    {
+        $sql = 'UPDATE classes
+                SET class_code = :class_code,
+                    course_id  = :course_id,
+                    major_id   = :major_id
+                WHERE class_id = :id';
+
+        $stmt = $this->db->prepare($sql);
+
+        return $stmt->execute([
+            'class_code' => $data['class_code'],
+            'course_id'  => $data['course_id'] ?? null,
+            'major_id'   => $data['major_id'],
+            'id'         => $id,
+        ]);
+    }
+
+    public function deleteClass(int $id): bool
+    {
+        $sql = 'DELETE FROM classes WHERE class_id = :id';
+
+        $stmt = $this->db->prepare($sql);
+
+        return $stmt->execute(['id' => $id]);
+    }
+}

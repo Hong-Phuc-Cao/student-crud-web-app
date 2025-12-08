@@ -4,7 +4,6 @@ declare(strict_types=1);
 namespace StudentCRUDApp\Src\Models;
 
 use PDO;
-use PDOException;
 
 class Student
 {

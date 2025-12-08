@@ -37,7 +37,7 @@ CREATE TABLE classes (
     class_id       SERIAL PRIMARY KEY,
     class_code     VARCHAR(20) UNIQUE NOT NULL,
 
-    course_id      INT,
+    course_id      INT NOT NULL,
     major_id       INT NOT NULL,
 
     CONSTRAINT fk_class_course
