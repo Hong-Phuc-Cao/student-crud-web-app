@@ -1,5 +1,5 @@
 <?php
-$envPath = __DIR__ . '/.env';
+declare(strict_types=1);
 
 if (!file_exists($envPath)) {
     die(".env file not found");
@@ -10,7 +10,7 @@ $env = parse_ini_file($envPath);
 $host     = $env['DB_HOST'] ?? 'localhost';
 $port     = $env['DB_PORT'] ?? '5432';
 $dbname   = $env['DB_NAME'] ?? '';
-$user     = $env['DB_USER'] ?? '';
+$user     = $env['DB_USER'] ?? 'postgres';
 $password = $env['DB_PASS'] ?? '';
 
 $dsn = "pgsql:host={$host};port={$port};dbname={$dbname}";

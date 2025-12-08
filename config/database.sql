@@ -59,9 +59,11 @@ CREATE TABLE students (
     student_id     SERIAL PRIMARY KEY,
     student_code   VARCHAR(20) UNIQUE NOT NULL,
     student_name   VARCHAR(100) NOT NULL,
-    student_email          VARCHAR(120) UNIQUE NOT NULL,
-    student_phone          VARCHAR(20) UNIQUE NOT NULL,
-
+    student_email  VARCHAR(120) UNIQUE NOT NULL,
+    student_phone   VARCHAR(20) UNIQUE NOT NULL,
+    student_avatar  BYTEA NULL,
+    student_role  VARCHAR(20) DEFAULT 'student',
+    student_password VARCHAR(255) NULL,
     class_id       INT NOT NULL,
 
     CONSTRAINT fk_student_class
@@ -92,11 +94,11 @@ VALUES
 ('HTTT01', 2, 2),
 ('CNTT01', 3, 3);
 
-INSERT INTO students (student_code, student_name, student_email, student_phone, class_id)
-VALUES
-('B2301111', 'Nguyen Van A', 'a@gmail.com', '0901xxxxxx', 1),
-('B2401111', 'Tran Thi B', 'b@gmail.com', '0902xxxxxx', 2),
-('B2501111', 'Le Van C', 'c@gmail.com', '0903xxxxxx', 3);
+-- INSERT INTO students (student_code, student_name, student_email, student_phone, class_id)
+-- VALUES
+-- ('B2301111', 'Nguyen Van A', 'a@gmail.com', '0901xxxxxx',1),
+-- ('B2401111', 'Tran Thi B', 'b@gmail.com', '0902xxxxxx',2),
+-- ('B2501111', 'Le Van C', 'c@gmail.com', '0903xxxxxx',3);
 
 -- Test info:
 
