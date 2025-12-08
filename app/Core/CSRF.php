@@ -29,7 +29,6 @@ class Csrf
         return hash_equals($token, $tokenFromForm);
     }
 
-    // helper in view
     public static function field(): string
     {
         $token = self::token();

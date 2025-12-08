@@ -10,9 +10,9 @@ $env = parse_ini_file($envPath);
 
 $host     = $env['DB_HOST'] ?? 'localhost';
 $port     = $env['DB_PORT'] ?? '5432';
-$dbname   = $env['DB_NAME'] ?? '';
+$dbname   = $env['DB_NAME'] ?? 'StudentCRUDWebApp';
 $user     = $env['DB_USER'] ?? 'postgres';
-$password = $env['DB_PASS'] ?? '';
+$password = $env['DB_PASS'] ?? '12345';
 
 $dsn = "pgsql:host={$host};port={$port};dbname={$dbname}";
 
