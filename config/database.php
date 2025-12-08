@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+$envPath = __DIR__ . '/../.env';
 
 if (!file_exists($envPath)) {
     die(".env file not found");
