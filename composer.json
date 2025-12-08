@@ -2,7 +2,7 @@
     "name": "student/student-crud-project",
     "autoload": {
         "psr-4": {
-            "StudentCRUDApp\\Src\\": "src/"
+            "StudentCRUDApp\\Src\\": "app/"
         }
     },
     "version": "1.0.0",

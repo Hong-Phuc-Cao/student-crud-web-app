@@ -25,6 +25,7 @@ $options = [
 try {
     $pdo = new PDO($dsn, $user, $password, $options);
     // echo "Connected to PostgreSQL successfully!";
+    return $pdo;
 } catch (PDOException $e) {
     die("PostgreSQL connection failed: " . $e->getMessage());
 }
