@@ -16,7 +16,7 @@ class Student
 
     public function getAllStudents(): array
     {
-        $sql = 'SELECT student_id, student_code, student_name, email, phone, class_id
+        $sql = 'SELECT student_id, student_code, student_name, student_email, student_phone, class_id
                 FROM students
                 ORDER BY student_id DESC';
 
@@ -27,7 +27,7 @@ class Student
 
     public function getStudentByCode(int $code): ?array
     {
-        $sql = 'SELECT student_code, student_code, student_name, email, phone, class_id
+        $sql = 'SELECT student_code, student_code, student_name, student_email, student_phone, class_id
                 FROM students
                 WHERE student_code = :code';
 
@@ -41,8 +41,8 @@ class Student
 
     public function createStudent(array $data): int
     {
-        $sql = 'INSERT INTO students (student_code, student_name, email, phone, class_id)
-                VALUES (:student_code, :student_name, :email, :phone, :class_id)
+        $sql = 'INSERT INTO students (student_code, student_name, student_email, student_phone, class_id)
+                VALUES (:student_code, :student_name, :student_email, :student_phone, :class_id)
                 RETURNING student_id';
 
         $stmt = $this->db->prepare($sql);
@@ -50,8 +50,8 @@ class Student
         $stmt->execute([
             'student_code' => $data['student_code'],
             'student_name' => $data['student_name'],
-            'email'        => $data['email'],
-            'phone'        => $data['phone'],
+            'student_email'        => $data['student_email'],
+            'student_phone'        => $data['student_phone'],
             'class_id'     => $data['class_id']
         ]);
 
@@ -66,8 +66,8 @@ class Student
         $sql = 'UPDATE students
                 SET student_code = :student_code,
                     student_name = :student_name,
-                    email        = :email,
-                    phone        = :phone,
+                    student_email        = :student_email,
+                    student_phone        = :student_phone,
                     class_id     = :class_id
                 WHERE student_id = :id';
 
@@ -76,8 +76,8 @@ class Student
         return $stmt->execute([
             'student_code' => $data['student_code'],
             'student_name' => $data['student_name'],
-            'email'        => $data['email'],
-            'phone'        => $data['phone'],
+            'student_email'        => $data['student_email'],
+            'student_phone'        => $data['student_phone'],
             'class_id'     => $data['class_id'],
             'id'           => $id,
         ]);
