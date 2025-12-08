@@ -16,8 +16,10 @@ class ClassModel
 
     public function getAllClasses(): array
     {
-        $sql = 'SELECT class_id, class_code, course_id, major_id
-                FROM classes
+        $sql = 'SELECT c.*, major_name, course_name
+                FROM classes c
+                JOIN majors m ON m.major_id = c.major_id
+                JOIN courses cr ON cr.course_id = c.course_id
                 ORDER BY class_id DESC';
 
         $stmt = $this->db->query($sql);
@@ -25,14 +27,14 @@ class ClassModel
         return $stmt->fetchAll();
     }
 
-    public function getClassByCode(string $code): ?array
+    public function getClassById(int $id): ?array
     {
         $sql = 'SELECT class_id, class_code, course_id, major_id
                 FROM classes
-                WHERE class_code = :code';
+                WHERE class_id = :id';
 
         $stmt = $this->db->prepare($sql);
-        $stmt->execute(['code' => $code]);
+        $stmt->execute(['id' => $id]);
 
         $class = $stmt->fetch();
 

@@ -20,7 +20,7 @@ class StudentController
         $students = $this->studentModel->getAllStudents();
 
         $this->render('students/index', [
-            'title'    => 'Student List',
+            'title'    => 'Danh sách sinh viên',
             'students' => $students,
         ]);
     }
@@ -28,7 +28,7 @@ class StudentController
     public function create(): void
     {
         $this->render('students/create', [
-            'title' => 'Create Student',
+            'title' => 'Thêm sinh viên',
         ]);
     }
 
@@ -38,8 +38,8 @@ class StudentController
         $data = [
             'student_code' => trim($_POST['student_code'] ?? ''),
             'student_name' => trim($_POST['student_name'] ?? ''),
-            'email'        => trim($_POST['email'] ?? ''),
-            'phone'        => trim($_POST['phone'] ?? ''),
+            'student_email'        => trim($_POST['student_email'] ?? ''),
+            'student_phone'        => trim($_POST['student_phone'] ?? ''),
             'class_id'     => (int)($_POST['class_id'] ?? 0),
         ];
 
@@ -65,7 +65,7 @@ class StudentController
         }
 
         $this->render('students/edit', [
-            'title'   => 'Edit Student',
+            'title'   => 'Sửa thông tin sinh viên',
             'student' => $student,
         ]);
     }
@@ -75,8 +75,8 @@ class StudentController
         $data = [
             'student_code' => trim($_POST['student_code'] ?? ''),
             'student_name' => trim($_POST['student_name'] ?? ''),
-            'email'        => trim($_POST['email'] ?? ''),
-            'phone'        => trim($_POST['phone'] ?? ''),
+            'student_email'        => trim($_POST['student_email'] ?? ''),
+            'student_phone'        => trim($_POST['student_phone'] ?? ''),
             'class_id'     => (int)($_POST['class_id'] ?? 0),
         ];
 

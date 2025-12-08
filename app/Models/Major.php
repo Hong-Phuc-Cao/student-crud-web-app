@@ -25,14 +25,14 @@ class Major
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
-    public function getMajorByCode(string $code): ?array
+    public function getMajorById(int $id): ?array
     {
         $sql = 'SELECT major_id, major_code, major_name
                 FROM majors
-                WHERE major_code = :code';
+                WHERE major_id = :id';
 
         $stmt = $this->db->prepare($sql);
-        $stmt->execute(['code' => $code]);
+        $stmt->execute(['id' => $id]);
 
         $major = $stmt->fetch(PDO::FETCH_ASSOC);
 

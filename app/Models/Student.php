@@ -16,8 +16,11 @@ class Student
 
     public function getAllStudents(): array
     {
-        $sql = 'SELECT student_id, student_code, student_name, student_email, student_phone, class_id
-                FROM students
+        $sql = 'select s.*, c.class_code, cr.course_name, m.major_name
+                from students s
+                join classes c on s.class_id = c.class_id
+                left join courses cr on c.course_id = cr.course_id
+                left join majors m on c.major_id = m.major_id
                 ORDER BY student_id DESC';
 
         $stmt = $this->db->query($sql);
@@ -25,14 +28,14 @@ class Student
         return $stmt->fetchAll();
     }
 
-    public function getStudentByCode(int $code): ?array
+    public function getStudentById(int $id): ?array
     {
-        $sql = 'SELECT student_code, student_code, student_name, student_email, student_phone, class_id
+        $sql = 'SELECT student_id, student_code, student_name, student_email, student_phone, class_id
                 FROM students
-                WHERE student_code = :code';
+                WHERE student_id = :id';
 
         $stmt = $this->db->prepare($sql);
-        $stmt->execute(['code' => $code]);
+        $stmt->execute(['id' => $id]);
 
         $student = $stmt->fetch();
 

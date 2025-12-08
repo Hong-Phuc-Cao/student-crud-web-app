@@ -17,7 +17,7 @@ class Course
 
     public function getAllCourses(): array
     {
-        $sql = 'SELECT course_id, course_name
+        $sql = 'SELECT course_id, course_name, course_code
                 FROM courses
                 ORDER BY course_id DESC';
 
@@ -28,7 +28,7 @@ class Course
 
     public function getCourseById(int $course_id): ?array
     {
-        $sql = 'SELECT course_id, course_name
+        $sql = 'SELECT course_id, course_name, course_code
                 FROM courses
                 WHERE course_id = :course_id';
 
@@ -42,15 +42,15 @@ class Course
 
     public function createCourse(array $data): int
     {
-        $sql = 'INSERT INTO courses (course_id, course_name)
-                VALUES (:course_id, :course_name)
+        $sql = 'INSERT INTO courses (course_code, course_name)
+                VALUES (:course_code, :course_name)
                 RETURNING course_id';
 
         $stmt = $this->db->prepare($sql);
 
         $stmt->execute([
-            'course_id' => $data['course_id'],
-            'course_name' => $data['course_name']
+            ':course_code' => $data['course_code'],
+            ':course_name' => $data['course_name']
         ]);
 
         // PostgreSQL: dùng RETURNING course_id
@@ -63,7 +63,7 @@ class Course
     {
         $sql = 'UPDATE courses
                 SET course_code = :course_code,
-                    course_name = :course_name,
+                    course_name = :course_name
                 WHERE course_id = :course_id';
 
         $stmt = $this->db->prepare($sql);
