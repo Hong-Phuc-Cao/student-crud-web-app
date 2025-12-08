@@ -22,8 +22,8 @@
                 <tr class="border-b">
                     <td class="px-4 py-2"><?= htmlspecialchars($student['student_code']) ?></td>
                     <td class="px-4 py-2"><?= htmlspecialchars($student['student_name']) ?></td>
-                    <td class="px-4 py-2"><?= htmlspecialchars($student['email'] ?? '') ?></td>
-                    <td class="px-4 py-2"><?= htmlspecialchars($student['phone'] ?? '') ?></td>
+                    <td class="px-4 py-2"><?= htmlspecialchars($student['student_email'] ?? '') ?></td>
+                    <td class="px-4 py-2"><?= htmlspecialchars($student['student_phone'] ?? '') ?></td>
                     <td class="px-4 py-2"><?= htmlspecialchars((string)$student['class_id']) ?></td>
                     <td class="px-4 py-2">
                         <a href="/students/<?= $student['student_id'] ?>/edit"

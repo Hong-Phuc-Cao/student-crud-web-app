@@ -1,7 +1,7 @@
 <?php
-use App\Core\Session;
-use App\Core\Security;
-use App\Core\Csrf;
+use StudentCRUDApp\Src\Core\Session;
+use StudentCRUDApp\Src\Core\Security;
+use StudentCRUDApp\Src\Core\Csrf;
 
 Session::start();
 $error   = Session::flash('error');
@@ -13,7 +13,7 @@ $success = Session::flash('success');
     <meta charset="UTF-8">
     <title>Đăng nhập hệ thống</title>
     <!-- Nếu bạn đã nhúng Tailwind ở layout chung thì có thể bỏ dòng dưới -->
-   <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+   <script src="https://cdn.tailwindcss.com"></script>
 </head>
 <body class="min-h-screen bg-gray-100 flex items-center justify-center">
 <div class="w-full max-w-md bg-white shadow-lg rounded-xl p-8">

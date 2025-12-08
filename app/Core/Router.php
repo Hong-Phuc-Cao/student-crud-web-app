@@ -30,8 +30,7 @@ class Router
         $routesForMethod = $this->routes[$method] ?? [];
 
         foreach ($routesForMethod as $path => $handler) {
-            // very simple match (no {id} support in this minimal example)
-            if ($path === $uri) {
+            if ($path == $uri) {
                 [$controllerClass, $action] = $handler;
 
                 $controller = new $controllerClass($this->db);
