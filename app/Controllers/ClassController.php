@@ -21,7 +21,6 @@ class ClassController
         $this->majorModel  = new Major($db);
     }
 
-    // GET /classes
     public function index(): void
     {
         $classes = $this->classModel->getAllClasses();
@@ -32,10 +31,8 @@ class ClassController
         ]);
     }
 
-    // GET /classes/create
     public function create(): void
     {
-        // For dropdowns in the form
         $courses = $this->courseModel->getAllCourses();
         $majors  = $this->majorModel->getAllMajors();
 
@@ -46,7 +43,6 @@ class ClassController
         ]);
     }
 
-    // POST /classes
     public function store(): void
     {
         $data = [
@@ -55,9 +51,7 @@ class ClassController
             'major_id'   => (int)($_POST['major_id'] ?? 0),
         ];
 
-        // Basic validation
-        if ($data['class_code'] === '' || $data['course_id'] <= 0 || $data['major_id'] <= 0) {
-            // TODO: flash error message
+        if ($data['class_code'] == '' || $data['course_id'] <= 0 || $data['major_id'] <= 0) {
             header('Location: /classes/create');
             exit;
         }
@@ -68,7 +62,6 @@ class ClassController
         exit;
     }
 
-    // GET /classes/{id}/edit
     public function edit(int $id): void
     {
         $class = $this->classModel->getClassById($id);
@@ -90,7 +83,6 @@ class ClassController
         ]);
     }
 
-    // POST /classes/{id}/update
     public function update(int $id): void
     {
         $data = [
@@ -105,7 +97,6 @@ class ClassController
         exit;
     }
 
-    // POST /classes/{id}/delete
     public function delete(int $id): void
     {
         $this->classModel->deleteClass($id);
@@ -114,11 +105,6 @@ class ClassController
         exit;
     }
 
-    /**
-     * Simple render helper.
-     * Looks for: app/Views/<view>.php
-     * Wraps with: app/Views/layouts/main.php
-     */
     private function render(string $view, array $params = []): void
     {
         extract($params);

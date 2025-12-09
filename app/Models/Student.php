@@ -4,6 +4,8 @@ declare(strict_types=1);
 namespace StudentCRUDApp\Src\Models;
 
 use PDO;
+use PDOException;
+use RuntimeException;
 
 class Student
 {
@@ -12,147 +14,197 @@ class Student
     public function __construct(PDO $db)
     {
         $this->db = $db;
+
+        $this->db->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+        $this->db->setAttribute(PDO::ATTR_EMULATE_PREPARES, false);
     }
-
-    // public function getAllStudents(): array
-    // {
-    //     $sql = 'select s.*, c.class_code, cr.course_name, m.major_name
-    //             from students s
-    //             join classes c on s.class_id = c.class_id
-    //             left join courses cr on c.course_id = cr.course_id
-    //             left join majors m on c.major_id = m.major_id
-    //             ORDER BY student_id DESC';
-
-    //     $stmt = $this->db->query($sql);
-
-    //     $stmt->fetchAll(PDO::FETCH_ASSOC);
-
-
-    // }
-public function getAllStudents(): array
-{
-    $sql = 'select s.*, c.class_code, cr.course_name, m.major_name
+    public function getAllStudents(): array
+    {
+        $sql = 'select s.*, c.class_code, cr.course_name, m.major_name
             from students s
             join classes c on s.class_id = c.class_id
             left join courses cr on c.course_id = cr.course_id
             left join majors m on c.major_id = m.major_id
             ORDER BY student_id DESC';
 
-    $stmt = $this->db->query($sql);
-    $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute();
 
-    // Nếu cần dùng finfo để detect mime
-    $finfo = new \finfo(FILEINFO_MIME_TYPE);
+        $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
+        if (!$rows) {
+            return [];
+        }
 
-    foreach ($rows as &$row) {
-        if (!empty($row['student_avatar'])) {
-            $avatar = $row['student_avatar'];
+        foreach ($rows as &$row) {
+            if (isset($row['student_avatar']) && $row['student_avatar'] !== null && $row['student_avatar'] != '') {
+                $binary = $row['student_avatar'];
+                if (is_resource($binary)) {
+                    $binary = stream_get_contents($binary);
+                }
 
-            // nếu là resource (stream), đọc nội dung
-            if (is_resource($avatar)) {
-                $binary = stream_get_contents($avatar);
-                // đóng resource nếu cần
-                // fclose($avatar); // chỉ khi bạn chắc chắn resource cần đóng
+                if ($binary != false && $binary != null && $binary != '') {
+                    $mime = $this->detectMime($binary);
+                    $row['student_avatar_mime'] = $mime;
+                    $row['student_avatar'] = base64_encode($binary);
+                } else {
+                    $row['student_avatar_mime'] = null;
+                    $row['student_avatar'] = null;
+                }
             } else {
-                // đã là binary string
-                $binary = $avatar;
-            }
-
-            if ($binary !== false && $binary !== null && $binary !== '') {
-                // detect mime (an toàn hơn dùng một default)
-                $mime = $finfo->buffer($binary) ?: 'image/jpeg';
-                $row['student_avatar_mime'] = $mime;
-                // thay student's avatar bằng dạng base64 để view dùng trực tiếp
-                $row['student_avatar'] = base64_encode($binary);
-            } else {
-                // trống -> unset để view dùng default
-                $row['student_avatar'] = null;
                 $row['student_avatar_mime'] = null;
+                $row['student_avatar'] = null;
             }
         }
-    }
-    unset($row);
+        unset($row);
 
-    return $rows;
-}
+        return $rows;
+    }
 
     public function getStudentById(int $id): ?array
     {
-        $sql = 'SELECT student_id, student_code, student_name, student_email, student_phone, class_id
+        $sql = 'SELECT student_id, student_code, student_name, student_email, student_phone, class_id, student_avatar
                 FROM students
-                WHERE student_id = :id';
+                WHERE student_id = :id
+                LIMIT 1';
 
         $stmt = $this->db->prepare($sql);
-        $stmt->execute(['id' => $id]);
+        $stmt->execute([':id' => $id]);
 
-        $student = $stmt->fetch();
+        $row = $stmt->fetch(PDO::FETCH_ASSOC);
+        if (!$row) {
+            return null;
+        }
 
-        return $student ?: null;
+        if (isset($row['student_avatar']) && $row['student_avatar'] !== null && $row['student_avatar'] !== '') {
+            $binary = $row['student_avatar'];
+            if (is_resource($binary)) {
+                $binary = stream_get_contents($binary);
+            }
+            if ($binary !== false && $binary !== null && $binary !== '') {
+                $mime = $this->detectMime($binary);
+                $row['student_avatar_mime'] = $mime;
+                $row['student_avatar'] = base64_encode($binary);
+            } else {
+                $row['student_avatar_mime'] = null;
+                $row['student_avatar'] = null;
+            }
+        } else {
+            $row['student_avatar_mime'] = null;
+            $row['student_avatar'] = null;
+        }
+
+        return $row;
     }
 
-    public function createStudent(array $data): int
-    {
-        $sql = 'INSERT INTO students (
-                    student_code, 
-                    student_name, 
-                    student_email, 
-                    student_phone, 
-                    student_avatar,
-                    class_id)
-                VALUES (
-                    :student_code, 
-                    :student_name, 
-                    :student_email, 
-                    :student_phone, 
-                    :student_avatar,
-                    :class_id)
-                RETURNING student_id';
+public function createStudent(array $data): int
+{
+    $sql = 'INSERT INTO students (
+                student_code, 
+                student_name, 
+                student_email, 
+                student_phone, 
+                student_avatar,
+                class_id
+            ) VALUES (
+                :student_code, 
+                :student_name, 
+                :student_email, 
+                :student_phone, 
+                :student_avatar,
+                :class_id
+            ) RETURNING student_id';
 
-        $stmt = $this->db->prepare($sql);
+    $stmt = $this->db->prepare($sql);
 
-        $stmt->execute([
-            'student_code' => $data['student_code'],
-            'student_name' => $data['student_name'],
-            'student_email' => $data['student_email'],
-            'student_phone' => $data['student_phone'],
-            'student_avatar' => $data['student_avatar'],
-            'class_id' => $data['class_id']
-        ]);
+    $stmt->bindValue(':student_code', $data['student_code']);
+    $stmt->bindValue(':student_name', $data['student_name']);
+    $stmt->bindValue(':student_email', $data['student_email']);
+    $stmt->bindValue(':student_phone', $data['student_phone']);
+    $stmt->bindValue(':class_id', (int)$data['class_id'], PDO::PARAM_INT);
 
-        // PostgreSQL: dùng RETURNING student_id
-        $newId = $stmt->fetchColumn();
-
-        return (int) $newId;
+    if (!empty($data['student_avatar'])) {
+        $stmt->bindValue(':student_avatar', $data['student_avatar'], PDO::PARAM_LOB);
+    } else {
+        $stmt->bindValue(':student_avatar', null, PDO::PARAM_NULL);
     }
 
-    public function updateStudent(int $id, array $data): bool
-    {
-        $sql = 'UPDATE students
-                SET student_code = :student_code,
+    $stmt->execute();
+    return (int)$stmt->fetchColumn();
+}
+public function updateStudent(int $id, array $data): bool
+{
+    if (array_key_exists('student_avatar', $data) && $data['student_avatar'] !== null) {
+
+        $sql = 'UPDATE students SET 
+                    student_code = :student_code,
                     student_name = :student_name,
-                    student_email        = :student_email,
-                    student_phone        = :student_phone,
-                    class_id     = :class_id
+                    student_email = :student_email,
+                    student_phone = :student_phone,
+                    student_avatar = :student_avatar,
+                    class_id = :class_id
                 WHERE student_id = :id';
 
         $stmt = $this->db->prepare($sql);
 
-        return $stmt->execute([
-            'student_code' => $data['student_code'],
-            'student_name' => $data['student_name'],
-            'student_email'        => $data['student_email'],
-            'student_phone'        => $data['student_phone'],
-            'class_id'     => $data['class_id'],
-            'id'           => $id,
-        ]);
+        $stmt->bindValue(':student_code', $data['student_code']);
+        $stmt->bindValue(':student_name', $data['student_name']);
+        $stmt->bindValue(':student_email', $data['student_email']);
+        $stmt->bindValue(':student_phone', $data['student_phone']);
+        $stmt->bindValue(':class_id', (int)$data['class_id'], PDO::PARAM_INT);
+        $stmt->bindValue(':id', $id, PDO::PARAM_INT);
+
+        $stmt->bindValue(':student_avatar', $data['student_avatar'], PDO::PARAM_LOB);
+
+        return $stmt->execute();
     }
+
+    $sql = 'UPDATE students SET 
+                student_code = :student_code,
+                student_name = :student_name,
+                student_email = :student_email,
+                student_phone = :student_phone,
+                class_id = :class_id
+            WHERE student_id = :id';
+
+    $stmt = $this->db->prepare($sql);
+    return $stmt->execute([
+        ':student_code' => $data['student_code'],
+        ':student_name' => $data['student_name'],
+        ':student_email' => $data['student_email'],
+        ':student_phone' => $data['student_phone'],
+        ':class_id'     => (int)$data['class_id'],
+        ':id'           => $id,
+    ]);
+}
+
 
     public function deleteStudent(int $id): bool
     {
         $sql = 'DELETE FROM students WHERE student_id = :id';
-
         $stmt = $this->db->prepare($sql);
+        return $stmt->execute([':id' => $id]);
+    }
 
-        return $stmt->execute(['id' => $id]);
+    private function detectMime(string $binary): string
+    {
+        if (class_exists('finfo')) {
+            try {
+                $finfo = new \finfo(FILEINFO_MIME_TYPE);
+                $detected = $finfo->buffer($binary);
+                if ($detected) {
+                    return $detected;
+                }
+            } catch (\Throwable $e) {
+                // ignore và fallback
+            }
+        }
+
+        if (function_exists('getimagesizefromstring')) {
+            $info = @getimagesizefromstring($binary);
+            if ($info && isset($info['mime'])) {
+                return $info['mime'];
+            }
+        }
+        return 'application/octet-stream';
     }
 }

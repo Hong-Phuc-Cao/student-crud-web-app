@@ -80,8 +80,6 @@ class AuthController
             http_response_code(400);
             die('Invalid CSRF token');
         }
-
-        // INPUT VALIDATION + SANITIZE
         $data = Security::sanitizeArray($_POST);
 
         $code     = $data['student_code'] ?? '';
@@ -92,7 +90,6 @@ class AuthController
         $password = $data['student_password'] ?? '';
         $passwordConfirm = $data['student_password_confirm'] ?? '';
 
-        // validate cơ bản
         if ($password == '' || $password !== $passwordConfirm) {
             Session::flash('error', 'Mật khẩu không hợp lệ hoặc không khớp');
             header('Location: /register');
@@ -108,12 +105,9 @@ class AuthController
         if (isset($_FILES['student_avatar']) &&
             $_FILES['student_avatar']['error'] == UPLOAD_ERR_OK) {
 
-            // kiểm tra kích thước, mime-type nếu muốn chặt chẽ hơn
             $tmpPath = $_FILES['student_avatar']['tmp_name'];
             $avatarData = file_get_contents($tmpPath);
         }
-
-        // gọi Auth::register để ghi vào DB
         $ok = $this->auth->register(
             $code,
             $name,
@@ -138,8 +132,6 @@ class AuthController
         header('Location: /login');
         exit;
     }
-
-    /** Đăng xuất */
     public function logout(): void
     {
         $this->auth->logout();

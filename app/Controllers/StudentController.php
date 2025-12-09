@@ -18,32 +18,17 @@ class StudentController
         $this->classModel = new ClassModel($db);
     }
 
+
     public function index(): void
-    {
-        $students = $this->studentModel->getAllStudents();
-        // var_dump(array_map(function($s){
-        // return [
-        //     'id' => $s['student_id'] ?? null,
-        //     'has_avatar' => !empty($s['student_avatar']),
-        //     'type' => gettype($s['student_avatar']),
-        //     'mime' => $s['student_avatar_mime'] ?? null,
-        // ];
-        // }, $students));
-        // exit;
+{
+    $students = $this->studentModel->getAllStudents();
 
-        foreach ($students as $s) {
-            var_dump($s['student_avatar']);
-            echo "<hr>";
-        }
-        exit;
+    $this->render('students/index', [
+        'title'    => 'Danh sách sinh viên',
+        'students' => $students,
+    ]);
+}
 
-        $this->render('students/index', [
-            'title'    => 'Danh sách sinh viên',
-            'students' => $students,
-
-        ]);
-    }
-    
     public function create(): void
     {
         $classes = $this->classModel->getAllClasses();
@@ -54,61 +39,31 @@ class StudentController
         ]);
     }
 
-    // POST /students
     public function store(): void
 {
     $avatarData = null;
 
-    // --- KIỂM TRA FILE UPLOAD ---
     if (!empty($_FILES['student_avatar']['tmp_name']) && is_uploaded_file($_FILES['student_avatar']['tmp_name'])) {
-
-        // Đọc file thành nhị phân
         $avatarData = file_get_contents($_FILES['student_avatar']['tmp_name']);
-
-        // Debug 1: kích thước file
         error_log("Avatar size: " . strlen($avatarData));
-
-        // Debug 2: 20 bytes đầu tiên dạng hex
-        error_log("Avatar hex sample: " . bin2hex(substr($avatarData, 0, 20)));
-
-        // Debug 3: MIME type (nếu có ext-fileinfo)
-        $finfo = new \finfo(FILEINFO_MIME_TYPE);
-        $mime  = $finfo->buffer($avatarData);
-        error_log("Avatar MIME: " . $mime);
-
-        if (strlen($avatarData) === 0) {
-            error_log("ERROR: avatarData is EMPTY!");
-        }
-
     } else {
         error_log("No file uploaded OR upload failed.");
     }
 
-    // Chuẩn bị dữ liệu INSERT vào DB
     $data = [
         'student_code' => trim($_POST['student_code'] ?? ''),
         'student_name' => trim($_POST['student_name'] ?? ''),
         'student_email' => trim($_POST['student_email'] ?? ''),
         'student_phone' => trim($_POST['student_phone'] ?? ''),
-        'student_avatar' => $avatarData,       // ------------------> FIX ở đây
+        'student_avatar' => $avatarData,
         'class_id'     => (int)($_POST['class_id'] ?? 0),
     ];
 
-    // Debug toàn bộ payload
-    error_log("Insert payload: " . print_r([
-        'code' => $data['student_code'],
-        'name' => $data['student_name'],
-        'avatar_is_null' => $data['student_avatar'] === null,
-        'avatar_length' => $data['student_avatar'] ? strlen($data['student_avatar']) : 0,
-    ], true));
-
-    // Validate đơn giản
     if ($data['student_code'] == '' || $data['student_name'] === '') {
         header('Location: /students/create');
         exit;
     }
 
-    // Insert vào DB
     $this->studentModel->createStudent($data);
 
     header('Location: /students');
@@ -133,21 +88,27 @@ class StudentController
     }
 
     public function update(int $id): void
-    {
-        $data = [
-            'student_code' => trim($_POST['student_code'] ?? ''),
-            'student_name' => trim($_POST['student_name'] ?? ''),
-            'student_email'        => trim($_POST['student_email'] ?? ''),
-            'student_phone'        => trim($_POST['student_phone'] ?? ''),
-            'class_id'     => (int)($_POST['class_id'] ?? 0),
-        ];
+{
+    $data = [
+        'student_code' => trim($_POST['student_code'] ?? ''),
+        'student_name' => trim($_POST['student_name'] ?? ''),
+        'student_email'=> trim($_POST['student_email'] ?? ''),
+        'student_phone'=> trim($_POST['student_phone'] ?? ''),
+        'class_id'     => (int)($_POST['class_id'] ?? 0),
+    ];
 
-        $this->studentModel->updateStudent($id, $data);
-
-        header('Location: /students');
-        exit;
+    if (!empty($_FILES['student_avatar']['tmp_name']) && is_uploaded_file($_FILES['student_avatar']['tmp_name'])) {
+        $avatarData = file_get_contents($_FILES['student_avatar']['tmp_name']);
+        if ($avatarData !== false && strlen($avatarData) > 0) {
+            $data['student_avatar'] = $avatarData;
+        }
     }
 
+    $this->studentModel->updateStudent($id, $data);
+
+    header('Location: /students');
+    exit;
+}
     public function delete(int $id): void
     {
         $this->studentModel->deleteStudent($id);
@@ -156,11 +117,6 @@ class StudentController
         exit;
     }
 
-    /**
-     * Simple render helper.
-     * Looks for: src/Views/<view>.php
-     * Wraps with: src/Views/layouts/main.php
-     */
     private function render(string $view, array $params = []): void
     {
         extract($params);

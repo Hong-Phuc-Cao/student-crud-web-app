@@ -27,7 +27,6 @@
                class="border rounded w-full px-3 py-2 text-sm">
     </div>
 
-    <!-- NEW: Class dropdown -->
     <div>
         <label class="block text-sm font-medium mb-1">Lớp</label>
         <select name="class_id"
@@ -45,7 +44,6 @@
         </select>
     </div>
 
-    <!-- Avatar upload -->
     <div>
         <label class="block text-sm font-medium mb-1">Ảnh đại diện</label>
         <input type="file" name="student_avatar"

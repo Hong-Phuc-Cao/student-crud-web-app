@@ -1,4 +1,5 @@
 ﻿<form action="/students/<?= $student['student_id'] ?>/update" method="post"
+      enctype="multipart/form-data"
       class="space-y-4 bg-white p-4 rounded shadow-sm">
     <div>
         <label class="block text-sm font-medium mb-1">MSSV</label>
@@ -37,7 +38,24 @@
                value="<?= htmlspecialchars((string)$student['class_id']) ?>"
                min="1">
     </div>
-
+    <div>
+        <label class="block text-sm font-medium mb-1">Ảnh hiện tại</label>
+        <?php if (!empty($student['student_avatar'])): ?>
+            <?php $mime = htmlspecialchars($student['student_avatar_mime'] ?? 'image/jpeg', ENT_QUOTES, 'UTF-8'); ?>
+            <div class="mb-2">
+                <img src="data:<?= $mime ?>;base64,<?= $student['student_avatar'] ?>" alt="avatar" style="width:80px;height:80px;object-fit:cover;border-radius:6px;">
+            </div>
+        <?php else: ?>
+            <div class="mb-2">
+                <img src="/public/default-avatar.png" alt="no-avatar" style="width:80px;height:80px;object-fit:cover;border-radius:6px;">
+            </div>
+        <?php endif; ?>
+    </div>
+    <div>
+        <label class="block text-sm font-medium mb-1">Thay ảnh đại diện (nếu muốn)</label>
+        <input type="file" name="student_avatar" accept="image/*" class="border rounded w-full px-3 py-2 text-sm">
+        <p class="text-xs text-slate-500 mt-1">Bỏ trống để giữ ảnh cũ.</p>
+    </div>
     <div class="flex items-center gap-2">
         <button type="submit"
                 class="px-4 py-2 bg-blue-600 text-white rounded text-sm hover:bg-blue-700">
