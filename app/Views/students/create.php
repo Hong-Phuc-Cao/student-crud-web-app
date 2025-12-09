@@ -1,4 +1,6 @@
-<form action="/students" method="post" class="space-y-4 bg-white p-4 rounded shadow-sm">
+<form action="/students" enctype="multipart/form-data" method="post"
+      class="space-y-4 bg-white p-4 rounded shadow-sm">
+
     <div>
         <label class="block text-sm font-medium mb-1">MSSV</label>
         <input type="text" name="student_code"
@@ -25,11 +27,30 @@
                class="border rounded w-full px-3 py-2 text-sm">
     </div>
 
+    <!-- NEW: Class dropdown -->
     <div>
-        <label class="block text-sm font-medium mb-1">Mã lớp</label>
-        <input type="number" name="class_id"
+        <label class="block text-sm font-medium mb-1">Lớp</label>
+        <select name="class_id"
+                class="border rounded w-full px-3 py-2 text-sm"
+                required>
+            <option value="">-- Chọn lớp --</option>
+
+            <?php if (!empty($classes)): ?>
+                <?php foreach ($classes as $class): ?>
+                    <option value="<?= (int)$class['class_id'] ?>">
+                        <?= htmlspecialchars($class['class_code']) ?>
+                    </option>
+                <?php endforeach; ?>
+            <?php endif; ?>
+        </select>
+    </div>
+
+    <!-- Avatar upload -->
+    <div>
+        <label class="block text-sm font-medium mb-1">Ảnh đại diện</label>
+        <input type="file" name="student_avatar"
                class="border rounded w-full px-3 py-2 text-sm"
-               min="1">
+               accept="image/*">
     </div>
 
     <div class="flex items-center gap-2">
@@ -39,4 +60,5 @@
         </button>
         <a href="/students" class="text-sm text-slate-600 hover:underline">Hủy</a>
     </div>
+
 </form>

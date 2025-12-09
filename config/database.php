@@ -25,6 +25,10 @@ $options = [
 try {
     $pdo = new PDO($dsn, $user, $password, $options);
     // echo "Connected to PostgreSQL successfully!";
+    $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+// IMPORTANT: tắt emulate prepares để driver gửi binary đúng (không nhồi tham số vào SQL như text)
+$pdo->setAttribute(PDO::ATTR_EMULATE_PREPARES, false);
+
     return $pdo;
 } catch (PDOException $e) {
     die("PostgreSQL connection failed: " . $e->getMessage());

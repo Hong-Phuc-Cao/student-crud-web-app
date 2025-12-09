@@ -94,16 +94,23 @@ VALUES
 ('HTTT01', 2, 2),
 ('CNTT01', 3, 3);
 
--- INSERT INTO students (student_code, student_name, student_email, student_phone, class_id)
--- VALUES
--- ('B2301111', 'Nguyen Van A', 'a@gmail.com', '0901xxxxxx',1),
--- ('B2401111', 'Tran Thi B', 'b@gmail.com', '0902xxxxxx',2),
--- ('B2501111', 'Le Van C', 'c@gmail.com', '0903xxxxxx',3);
-
--- Test info:
-
--- select s.*, c.class_code, cr.course_name, m.major_name
--- from students s
--- join classes c on s.class_id = c.class_id
--- left join courses cr on c.course_id = cr.course_id
--- left join majors m on c.major_id = m.major_id
+-- First account; use this to login
+INSERT INTO students (
+    student_code,
+    student_name,
+    student_email,
+    student_phone,
+    student_avatar,
+    student_role,
+    student_password,
+    class_id
+) VALUES (
+    'B2201111',
+    'Nguyen Van A',
+    'vana@example.com',
+    '0912345678',
+    NULL,
+    'student',
+    '$2a$12$uQ0c4d3afeuV3WaHbiTrwu6gMPQNqHVb4JEBFs/gLyimSIXG3fGhC',
+    1
+);

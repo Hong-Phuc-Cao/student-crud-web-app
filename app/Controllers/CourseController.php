@@ -82,7 +82,7 @@ class CourseController
 
     public function delete(int $id): void
     {
-        $this->courseModel->courseStudent($id);
+        $this->courseModel->deleteCourse($id);
 
         header('Location: /courses');
         exit;
