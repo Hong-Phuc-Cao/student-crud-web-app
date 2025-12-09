@@ -122,6 +122,7 @@ class Auth
     public function logout(): void
     {
         Session::forget('user');
+        Session::destroy();
     }
 
     public function canAccessStudent(int $studentId): bool

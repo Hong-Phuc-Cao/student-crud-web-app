@@ -69,7 +69,6 @@ class AuthController
         require __DIR__ . '/../Views/auth/register.php';
     }
 
-    /** Xử lý register */
     public function register(): void
     {
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
@@ -144,7 +143,7 @@ class AuthController
     public function logout(): void
     {
         $this->auth->logout();
-        header('Location: /login');
+        header('Location: /');
         exit;
     }
 }

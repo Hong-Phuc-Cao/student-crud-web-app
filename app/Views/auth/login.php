@@ -18,7 +18,7 @@ $success = Session::flash('success');
 <body class="min-h-screen bg-gray-100 flex items-center justify-center">
 <div class="w-full max-w-md bg-white shadow-lg rounded-xl p-8">
     <h1 class="text-2xl font-bold text-center text-gray-800 mb-6">
-        Đăng nhập hệ thống sinh viên
+        Hệ thống quản lý sinh viên
     </h1>
 
     <?php if ($error): ?>
@@ -37,14 +37,14 @@ $success = Session::flash('success');
         <?= Csrf::field() ?>
         <div>
             <label class="block text-sm font-medium text-gray-700 mb-1">
-                Email sinh viên
+                Email
             </label>
             <input
                 type="email"
                 name="student_email"
                 required
                 class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
-                placeholder="vd: b2301111@sv.yourschool.edu"
+                placeholder="vd: magiaovien@gv.yourschool.edu"
             >
         </div>
 
@@ -67,11 +67,6 @@ $success = Session::flash('success');
         >
             Đăng nhập
         </button>
-
-        <p class="text-xs text-center text-gray-500 mt-3">
-            Chưa có tài khoản?
-            <a href="/register" class="text-indigo-600 hover:underline">Đăng ký</a>
-        </p>
     </form>
 </div>
 
