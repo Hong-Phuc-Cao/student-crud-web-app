@@ -74,7 +74,7 @@ class StudentController
     public function edit(int $id): void
     {
         $student = $this->studentModel->getStudentById($id);
-
+        $classes = $this->classModel->getAllClasses();
         if (!$student) {
             http_response_code(404);
             echo 'Student not found';
@@ -84,6 +84,8 @@ class StudentController
         $this->render('students/edit', [
             'title'   => 'Sửa thông tin sinh viên',
             'student' => $student,
+            'classes' =>  $classes
+
         ]);
     }
 

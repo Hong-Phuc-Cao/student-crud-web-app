@@ -30,13 +30,21 @@
                class="border rounded w-full px-3 py-2 text-sm"
                value="<?= htmlspecialchars($student['student_phone'] ?? '') ?>">
     </div>
-
     <div>
         <label class="block text-sm font-medium mb-1">Lớp</label>
-        <input type="number" name="class_id"
-               class="border rounded w-full px-3 py-2 text-sm"
-               value="<?= htmlspecialchars((string)$student['class_id']) ?>"
-               min="1">
+        <select name="class_id"
+                class="border rounded w-full px-3 py-2 text-sm"
+                required>
+            <option value="">-- Chọn lớp --</option>
+
+            <?php if (!empty($classes)): ?>
+                <?php foreach ($classes as $class): ?>
+                    <option value="<?= (int)$class['class_id'] ?>">
+                        <?= htmlspecialchars($class['class_code']) ?>
+                    </option>
+                <?php endforeach; ?>
+            <?php endif; ?>
+        </select>
     </div>
     <div>
         <label class="block text-sm font-medium mb-1">Ảnh hiện tại</label>
