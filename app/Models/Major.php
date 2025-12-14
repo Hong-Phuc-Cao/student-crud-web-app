@@ -82,4 +82,28 @@ class Major
 
         return $stmt->execute(['id' => $id]);
     }
+
+    public function existsByMajorCode(string $majorCode): bool
+    {
+        $sql = "SELECT 1 FROM majors WHERE major_code = :code LIMIT 1";
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute(['code' => $majorCode]);
+
+        return (bool) $stmt->fetchColumn();
+    }
+
+    public function existsMajorCodeExceptId(string $majorCode, int $majorId): bool
+    {
+        $sql = "SELECT 1 FROM majors
+                WHERE major_code = :code AND major_id != :id
+                LIMIT 1";
+
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute([
+            'code' => $majorCode,
+            'id'   => $majorId
+        ]);
+
+        return (bool) $stmt->fetchColumn();
+    }
 }

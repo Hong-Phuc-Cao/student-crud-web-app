@@ -1,3 +1,10 @@
+<?php if (!empty($_SESSION['error'])): ?>
+    <div class="mb-4 p-3 rounded bg-red-100 text-red-700 text-sm">
+        <?= htmlspecialchars($_SESSION['error'], ENT_QUOTES, 'UTF-8') ?>
+    </div>
+    <?php unset($_SESSION['error']); ?>
+<?php endif; ?>
+
 <form action="/courses" method="post" class="space-y-4 bg-white p-4 rounded shadow-sm">
     <div>
         <label class="block text-sm font-medium mb-1">Mã khóa</label>

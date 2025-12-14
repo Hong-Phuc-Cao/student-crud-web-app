@@ -86,4 +86,28 @@ class ClassModel
 
         return $stmt->execute(['id' => $id]);
     }
+
+    public function existsByClassCode(string $classCode): bool
+    {
+        $sql = "SELECT 1 FROM classes WHERE class_code = :code LIMIT 1";
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute(['code' => $classCode]);
+
+        return (bool) $stmt->fetchColumn();
+    }
+
+    public function existsClassCodeExceptId(string $classCode, int $classId): bool
+    {
+        $sql = "SELECT 1 FROM classes
+                WHERE class_code = :code AND class_id != :id
+                LIMIT 1";
+
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute([
+            'code' => $classCode,
+            'id'   => $classId
+        ]);
+
+        return (bool) $stmt->fetchColumn();
+    }
 }

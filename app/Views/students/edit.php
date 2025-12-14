@@ -1,4 +1,11 @@
-﻿<form action="/students/<?= $student['student_id'] ?>/update" method="post"
+﻿<?php if (!empty($_SESSION['error'])): ?>
+    <div class="mb-4 p-3 rounded bg-red-100 text-red-700 text-sm">
+        <?= htmlspecialchars($_SESSION['error'], ENT_QUOTES, 'UTF-8') ?>
+    </div>
+    <?php unset($_SESSION['error']); ?>
+<?php endif; ?>
+
+<form action="/students/<?= $student['student_id'] ?>/update" method="post"
       enctype="multipart/form-data"
       class="space-y-4 bg-white p-4 rounded shadow-sm">
     <div>

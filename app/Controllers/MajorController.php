@@ -45,6 +45,11 @@ class MajorController
             header('Location: /majors/create');
             exit;
         }
+        if ($this->majorModel->existsByMajorCode($data['major_code'])) {
+            $_SESSION['error'] = 'Ngành học đã tồn tại';
+            header('Location: /majors/create');
+            exit;
+        }
 
         $this->majorModel->createMajor($data);
 
@@ -75,7 +80,11 @@ class MajorController
             'major_code' => trim($_POST['major_code'] ?? ''),
             'major_name' => trim($_POST['major_name'] ?? ''),
         ];
-
+        if ($this->majorModel->existsMajorCodeExceptId($data['major_code'], $id)) {
+            $_SESSION['error'] = 'Mã ngành đã tồn tại';
+            header("Location: /majors/{$id}/edit");
+            exit;
+        } 
         $this->majorModel->updateMajor($id, $data);
 
         header('Location: /majors');

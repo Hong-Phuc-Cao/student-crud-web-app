@@ -45,6 +45,12 @@ class CourseController
             exit;
         }
 
+        if ($this->courseModel->existsByCourseCode($data['course_code'])) {
+            $_SESSION['error'] = 'Mã khóa đã tồn tại';
+            header('Location: /courses/create');
+            exit;
+        }
+
         $this->courseModel->createCourse($data);
 
         header('Location: /courses');
@@ -73,7 +79,13 @@ class CourseController
             'course_code' => trim($_POST['course_code'] ?? ''),
             'course_name' => trim($_POST['course_name'] ?? ''),
         ];
-        
+
+        if ($this->courseModel->existsCourseCodeExceptId($data['course_code'], $id)) {
+            $_SESSION['error'] = 'Mã khóa đã tồn tại';
+            header("Location: /courses/{$id}/edit");
+            exit;
+        }    
+
         $this->courseModel->updateCourse($id, $data);
 
         header('Location: /courses');

@@ -12,7 +12,7 @@ DROP TABLE IF EXISTS courses CASCADE;
 -- ==========================================
 CREATE TABLE courses (
     course_id      SERIAL PRIMARY KEY,
-    course_code    VARCHAR(20) NOT NULL,
+    course_code    VARCHAR(20) UNIQUE NOT NULL,
     course_name    VARCHAR(100) NOT NULL
 );
 
@@ -22,7 +22,7 @@ CREATE TABLE courses (
 -- ==========================================
 CREATE TABLE majors (
     major_id       SERIAL PRIMARY KEY,
-    major_code    VARCHAR(20) NOT NULL,
+    major_code    VARCHAR(20) UNIQUE NOT NULL,
     major_name     VARCHAR(100) NOT NULL
 );
 

@@ -207,4 +207,79 @@ public function updateStudent(int $id, array $data): bool
         }
         return 'application/octet-stream';
     }
+
+    public function existsByStudentCode(string $studentCode): bool
+    {
+        $sql = "SELECT 1 FROM students WHERE student_code = :code LIMIT 1";
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute(['code' => $studentCode]);
+
+        return (bool) $stmt->fetchColumn();
+    }
+
+    public function existsByStudentEmail(string $email): bool
+    {
+        $sql = "SELECT 1 FROM students WHERE student_email = :email LIMIT 1";
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute(['email' => $email]);
+
+        return (bool) $stmt->fetchColumn();
+    }
+
+    public function existsByStudentPhone(string $phone): bool
+    {
+        $sql = "SELECT 1 FROM students WHERE student_phone = :phone LIMIT 1";
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute(['phone' => $phone]);
+
+        return (bool) $stmt->fetchColumn();
+    }
+    // Functs for UPDATE
+    // The below functs check if the user put a new UNIQUE attribute that has already exist
+
+    public function existsStudentCodeExceptId(string $code, int $id): bool
+    {
+        $sql = "SELECT 1 FROM students 
+                WHERE student_code = :code AND student_id != :id 
+                LIMIT 1";
+
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute([
+            'code' => $code,
+            'id'   => $id
+        ]);
+
+        return (bool) $stmt->fetchColumn();
+    }
+
+    public function existsStudentEmailExceptId(string $email, int $id): bool
+    {
+        $sql = "SELECT 1 FROM students 
+                WHERE student_email = :email AND student_id != :id 
+                LIMIT 1";
+
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute([
+            'email' => $email,
+            'id'    => $id
+        ]);
+
+        return (bool) $stmt->fetchColumn();
+    }
+
+    public function existsStudentPhoneExceptId(string $phone, int $id): bool
+    {
+        $sql = "SELECT 1 FROM students 
+                WHERE student_phone = :phone AND student_id != :id 
+                LIMIT 1";
+
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute([
+            'phone' => $phone,
+            'id'    => $id
+        ]);
+
+        return (bool) $stmt->fetchColumn();
+    }
+
 }

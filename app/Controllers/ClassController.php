@@ -55,7 +55,11 @@ class ClassController
             header('Location: /classes/create');
             exit;
         }
-
+        if ($this->classModel->existsByClassCode($data['class_code'])) {
+            $_SESSION['error'] = 'Mã lớp đã tồn tại';
+            header('Location: /classes/create');
+            exit;
+        }
         $this->classModel->createClass($data);
 
         header('Location: /classes');
@@ -90,6 +94,12 @@ class ClassController
             'course_id'  => (int)($_POST['course_id'] ?? 0),
             'major_id'   => (int)($_POST['major_id'] ?? 0),
         ];
+
+        if ($this->classModel->existsClassCodeExceptId($data['class_code'], $id)) {
+            $_SESSION['error'] = 'Mã lớp đã tồn tại';
+            header("Location: /classes/{$id}/edit");
+            exit;
+        }
 
         $this->classModel->updateClass($id, $data);
 

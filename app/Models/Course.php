@@ -83,4 +83,32 @@ class Course
 
         return $stmt->execute(['course_id' => $course_id]);
     }
+
+    public function existsByCourseCode(string $courseCode): bool
+    {
+        $sql = "SELECT 1 FROM courses WHERE course_code = :code LIMIT 1";
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute(['code' => $courseCode]);
+
+        return (bool) $stmt->fetchColumn();
+    }
+    
+    /**
+     * Check course_code exists, excluding current course
+     */
+    public function existsCourseCodeExceptId(string $courseCode, int $courseId): bool
+    {
+        $sql = "SELECT 1 FROM courses 
+                WHERE course_code = :code AND course_id != :id 
+                LIMIT 1";
+
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute([
+            'code' => $courseCode,
+            'id'   => $courseId
+        ]);
+
+        return (bool) $stmt->fetchColumn();
+    }
+    
 }
